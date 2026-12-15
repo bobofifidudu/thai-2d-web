@@ -159,7 +159,7 @@
           <div style="margin-top: 0.75rem;" data-tally></div>
         </section>
 
-        <p class="xs dim" style="padding: 0 0.25rem;">နောက်ဆုံး update: 2026-12-14 19:15 JST</p>
+        <p class="xs dim" style="padding: 0 0.25rem;">နောက်ဆုံး update: 2026-12-15 14:44 JST</p>
       </div>
 
       <!-- ===== ဖော်မြူလာ tab ===== -->
@@ -251,7 +251,7 @@
           Nov 25 နေ့လယ် session က မူရင်း မှတ်တမ်းမှာ မပါခဲ့လို့
           ဒီမှာလည်း မပြဘူး။
         </p>
-        <p class="xs dim" style="padding: 0 0.25rem;">နောက်ဆုံး update: 2026-12-14 19:15 JST</p>
+        <p class="xs dim" style="padding: 0 0.25rem;">နောက်ဆုံး update: 2026-12-15 14:44 JST</p>
       </div>
     </main>
 
@@ -319,9 +319,12 @@
         { d: "2026-12-11", s: "midday", snap: "65", pub: "15" },
         { d: "2026-12-11", s: "evening", snap: "62", pub: "37" },
         { d: "2026-12-14", s: "midday", snap: "50", pub: "66" },
-        { d: "2026-12-14", s: "evening", snap: "37", pub: "37" }
+        { d: "2026-12-14", s: "evening", snap: "37", pub: "37" },
+        { d: "2026-12-15", s: "midday", snap: "51", pub: "05" }
       ];
-      var TODAY = "2026-12-14";
+      var TODAY = "2026-12-15";
+      // Sessions of TODAY that have not happened yet (no ပတ်သီး, no ရလဒ် yet).
+      var PENDING_TODAY = ["evening"];
 
       var WEEKDAY_MY = {
         Mon: "တနင်္လာ", Tue: "အင်္ဂါ", Wed: "ဗုဒ္ဓဟူး", Thu: "ကြာသပတေး",
@@ -344,24 +347,23 @@
           ? '<span class="bold good" aria-label="ကိုက်">✓</span>'
           : '<span class="bold bad" aria-label="မကိုက်">✗</span>';
       }
-      function anyDigitMatch(a, b) {
-        return a.charAt(0) === b.charAt(0) || a.charAt(0) === b.charAt(1) ||
-               a.charAt(1) === b.charAt(0) || a.charAt(1) === b.charAt(1);
+      function oneDigitMatch(a, b) {
+        return a.charAt(0) === b.charAt(0) || a.charAt(1) === b.charAt(1);
       }
 
       function computeTally() {
         var scored = HISTORY.filter(function (r) { return r.snap && r.pub; });
-        var t = { total: scored.length, d1: 0, d2: 0, exact: 0, one: 0, expOne: 0 };
+        var t = { total: scored.length, d1: 0, d2: 0, exact: 0, one: 0 };
         scored.forEach(function (r) {
           if (r.snap.charAt(0) === r.pub.charAt(0)) t.d1++;
           if (r.snap.charAt(1) === r.pub.charAt(1)) t.d2++;
           if (r.snap === r.pub) t.exact++;
-          if (anyDigitMatch(r.snap, r.pub)) t.one++;
-          t.expOne += r.snap.charAt(0) === r.snap.charAt(1) ? 0.19 : 0.36;
+          if (oneDigitMatch(r.snap, r.pub)) t.one++;
         });
         t.expD1 = t.total * 0.1;
         t.expD2 = t.total * 0.1;
         t.expExact = t.total * 0.01;
+        t.expOne = t.total * 0.19;
         return t;
       }
 
@@ -370,7 +372,7 @@
           ["ဂဏန်း၁ ကိုက်", t.d1, t.expD1],
           ["ဂဏန်း၂ ကိုက်", t.d2, t.expD2],
           ["အတိအကျ ကိုက်", t.exact, t.expExact],
-          ["တစ်လုံးတူ (နေရာမရွေး)", t.one, t.expOne]
+          ["အနည်းဆုံး တစ်လုံး ကိုက်", t.one, t.expOne]
         ];
         var html = '<div class="tally-box">';
         rows.forEach(function (r) {
@@ -382,7 +384,7 @@
           '<p class="xs dim" style="margin-top:0.5rem; line-height:1.7;">' +
           '"ကံအဆင့်" ဆိုတာ ဂဏန်းတွေ ကျပန်း ထွက်ရင် မျှော်လင့်ရတဲ့ အရေအတွက် — ' +
           'ဂဏန်းတစ်လုံး ကိုက်နိုင်ခြေ ၁၀%၊ အတိအကျ ကိုက်နိုင်ခြေ ၁%၊ ' +
-          'တစ်လုံးတူ (နေရာမရွေး) က ဂဏန်း နှစ်လုံး မတူရင် ၃၆%၊ တူရင် ၁၉%။ ' +
+          'အနည်းဆုံး တစ်လုံး ကိုက်နိုင်ခြေ ၁၉%။ ' +
           'မှတ်တမ်းက အဲဒီ အဆင့်နဲ့ နီးနေရင် ပတ်သီးမှာ ထူးခြားတဲ့ ' +
           'အားသာချက် မရှိဘူးလို့ ဆိုလိုတယ်။</p>';
         return html;
@@ -411,7 +413,7 @@
           '<span>ဂဏန်း၁ ' + mark(r.snap.charAt(0) === r.pub.charAt(0)) + '</span>' +
           '<span>ဂဏန်း၂ ' + mark(r.snap.charAt(1) === r.pub.charAt(1)) + '</span>' +
           (detailed ? '' : '<span>အတိအကျ ' + mark(exact) + '</span>') +
-          '<span>တစ်လုံးတူ' + (detailed ? ' (နေရာမရွေး)' : '') + ' ' + mark(anyDigitMatch(r.snap, r.pub)) + '</span>' +
+          '<span>တစ်လုံးတူ ' + mark(oneDigitMatch(r.snap, r.pub)) + '</span>' +
           '</p></div>';
         return html;
       }
@@ -426,10 +428,20 @@
       ["midday", "evening"].forEach(function (s) {
         var r = null;
         HISTORY.forEach(function (h) { if (h.d === TODAY && h.s === s) r = h; });
-        if (!r) return;
         var meta = sessionMeta[s];
         var card = document.createElement("div");
         card.className = "card";
+        if (!r && PENDING_TODAY.indexOf(s) !== -1) {
+          card.innerHTML =
+            '<div class="row-head"><p style="font-size:1rem; font-weight:600;">' + meta.title + '</p>' +
+            '<span class="spacer"></span>' +
+            '<span class="chip">ပတ်သီး မှတ်ချိန် ' + meta.capture + '</span></div>' +
+            '<p class="small dim" style="margin-top:0.75rem; line-height:1.7;">' +
+            'ဒီ session မရောက်သေးဘူး — ပတ်သီး နဲ့ ရလဒ် မရသေးပါ။</p>';
+          todayWrap.appendChild(card);
+          return;
+        }
+        if (!r) return;
         card.innerHTML =
           '<div class="row-head"><p style="font-size:1rem; font-weight:600;">' + meta.title + '</p>' +
           '<span class="spacer"></span>' +
